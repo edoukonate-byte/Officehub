@@ -1,0 +1,16 @@
+@tailwind base; @tailwind components; @tailwind utilities;
+
+@layer base {
+  body { @apply bg-[#f5f5f7] font-sans text-[#1d1d1f] antialiased; }
+  ::selection { @apply bg-brand-200; }
+}
+@layer components {
+  /* macOS-inspired design system: soft surfaces, hairline borders, tinted selection, rounded controls */
+  .card { @apply rounded-2xl border border-black/5 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.04)]; }
+  .input { @apply w-full rounded-lg border border-black/10 bg-white px-3 py-1.5 text-sm shadow-sm outline-none transition focus:border-brand focus:ring-4 focus:ring-brand/20; }
+  .btn { @apply rounded-lg border border-black/10 bg-white px-3 py-1.5 text-sm shadow-sm transition hover:bg-slate-50 active:scale-[0.98]; }
+  .btn-primary { @apply rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-white shadow-sm transition hover:bg-brand-700 active:scale-[0.98] disabled:opacity-50; }
+  .seg { @apply inline-flex rounded-lg bg-black/5 p-0.5; }
+  .seg-btn { @apply rounded-md px-3 py-1 text-sm text-slate-600 transition; }
+  .seg-btn-on { @apply bg-white font-medium text-slate-900 shadow-sm; }
+}
