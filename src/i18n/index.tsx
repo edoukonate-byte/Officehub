@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, ReactNode } from 'react'
 import { canteen } from './canteen'
+import { facilities } from './facilities'
 
 export type Lang = 'en' | 'fr' | 'es'
 const LOCALES: Record<Lang, string> = { en: 'en-GB', fr: 'fr-FR', es: 'es-ES' }
@@ -64,7 +65,7 @@ const es: Record<string, string> = {
   'r.errRoomForm': 'Se requieren un nombre y una capacidad de al menos 1.', 'r.more': '+{n} más', 'r.noRooms': 'Añade una sala para empezar a recibir reservas.',
   'r.hint': 'Haz clic en un horario libre para reservar.', 'r.edit2': 'Editar',
 }
-const DICT: Record<Lang, Record<string, string>> = { en: { ...en, ...canteen.en }, fr: { ...fr, ...canteen.fr }, es: { ...es, ...canteen.es } }
+const DICT: Record<Lang, Record<string, string>> = { en: { ...en, ...canteen.en, ...facilities.en }, fr: { ...fr, ...canteen.fr, ...facilities.fr }, es: { ...es, ...canteen.es, ...facilities.es } }
 
 function initial(): Lang {
   try { const s = localStorage.getItem('officehub.lang'); if (s === 'en' || s === 'fr' || s === 'es') return s } catch { /* storage unavailable */ }

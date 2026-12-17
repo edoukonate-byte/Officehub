@@ -92,9 +92,9 @@ export default function RoomsPage() {
     <div className="flex flex-wrap items-center gap-2">
       <div className="seg">{(['day', 'week', 'month'] as View[]).map(v => <button key={v} className={`seg-btn ${v === view ? 'seg-btn-on' : ''}`} onClick={() => setView(v)}>{tr('r.' + v)}</button>)}</div>
       <div className="flex items-center gap-1">
-        <button className="btn px-2" aria-label="Previous" onClick={() => step(-1)}><ChevronLeft size={16} /></button>
+        <button className="btn px-2" aria-label={tr('r.prev')} onClick={() => step(-1)}><ChevronLeft size={16} /></button>
         <button className="btn" onClick={() => setDate(today)}>{tr('r.today')}</button>
-        <button className="btn px-2" aria-label="Next" onClick={() => step(1)}><ChevronRight size={16} /></button>
+        <button className="btn px-2" aria-label={tr('r.next')} onClick={() => step(1)}><ChevronRight size={16} /></button>
       </div>
       <div className="text-sm font-medium capitalize">{heading}</div>
       {view !== 'day' && <select className="input ml-auto w-48" value={view === 'week' ? weekRoom : roomSel} onChange={e => setRoomSel(e.target.value)}>

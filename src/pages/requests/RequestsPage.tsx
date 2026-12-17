@@ -78,7 +78,7 @@ function NewRequestModal({ userId, onClose, onDone }: { userId: string; onClose:
     if (file) {
       const path = `${data.id}/${Date.now()}-${file.name}`
       const up = await supabase.storage.from('request-files').upload(path, file)
-      if (up.error) { setError('Request saved, but the attachment failed: ' + up.error.message); setBusy(false); return }
+      if (up.error) { setError(tr('q.attachFail') + up.error.message); setBusy(false); return }
       await supabase.from('request_attachments').insert({ request_id: data.id, storage_path: path, file_name: file.name, uploaded_by: userId })
     }
     onDone()

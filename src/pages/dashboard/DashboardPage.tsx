@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase, formatDate } from '../../lib/supabase'
-import { t } from '../../i18n/en'
+import { t, tr } from '../../i18n'
 
 const today = () => new Date().toISOString().slice(0, 10)  // office time == UTC (Africa/Dakar)
 const inDays = (n: number) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10)
@@ -50,19 +50,19 @@ export default function DashboardPage() {
   }
 
   return <div className="mx-auto max-w-5xl space-y-6">
-    <div className="flex items-center justify-between"><h1 className="text-xl font-semibold text-brand">Dashboard</h1>
-      <div className="flex gap-2"><select className="input w-40" value={days} onChange={e => setDays(Number(e.target.value))}>{[7, 30, 90, 365].map(d => <option key={d} value={d}>Last {d} days</option>)}</select>
-        <button className="btn" onClick={exportCsv}>Export requests (CSV)</button></div></div>
+    <div className="flex items-center justify-between"><h1 className="text-xl font-semibold text-brand">{tr('nav.dashboard')}</h1>
+      <div className="flex gap-2"><select className="input w-40" value={days} onChange={e => setDays(Number(e.target.value))}>{[7, 30, 90, 365].map(d => <option key={d} value={d}>{tr('d.last', { n: d })}</option>)}</select>
+        <button className="btn" onClick={exportCsv}>{tr('d.export')}</button></div></div>
     {error && <p className="text-sm text-red-600">{error}</p>}
     {!data && !error ? <p className="text-slate-500">{t.loading}</p> : data && <>
-      <section><h2 className="mb-2 text-sm font-medium text-slate-600">Requests</h2><div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
-        <Card title="Total" value={data.total} /><Card title="New" value={data.fresh} /><Card title="In progress" value={data.inProgress} />
-        <Card title="Urgent (open)" value={data.urgent} /><Card title="Resolved" value={data.resolved} /><Card title="Avg. handling time" value={data.avgH == null ? '—' : data.avgH < 48 ? `${data.avgH.toFixed(1)} h` : `${(data.avgH / 24).toFixed(1)} d`} /></div></section>
-      <section><h2 className="mb-2 text-sm font-medium text-slate-600">Facilities</h2><div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <Card title="Operational equipment" value={data.ok} /><Card title="Faulty / in repair" value={data.faulty} /><Card title="Maintenance due (30 d)" value={data.maint} /><Card title="Contracts to renew (60 d)" value={data.contracts} /></div></section>
-      <section><h2 className="mb-2 text-sm font-medium text-slate-600">Meeting rooms</h2><div className="grid gap-3 md:grid-cols-3">
-        <Card title="Bookings today" value={data.bookingsToday} /><Card title="Occupancy today" value={`${data.occupancy}%`} hint="08:00–18:00, rooms with bookings" />
-        <div className="card p-4 text-sm"><div className="mb-1 text-xs text-slate-500">Next meetings</div>
+      <section><h2 className="mb-2 text-sm font-medium text-slate-600">{tr('c.requests')}</h2><div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
+        <Card title={tr('d.total')} value={data.total} /><Card title={tr('d.new')} value={data.fresh} /><Card title={tr('d.inProgress')} value={data.inProgress} />
+        <Card title={tr('d.urgentOpen')} value={data.urgent} /><Card title={tr('d.resolved')} value={data.resolved} /><Card title={tr('d.avg')} value={data.avgH == null ? '—' : data.avgH < 48 ? `${data.avgH.toFixed(1)} h` : `${(data.avgH / 24).toFixed(1)} ${tr('d.unitDay')}`} /></div></section>
+      <section><h2 className="mb-2 text-sm font-medium text-slate-600">{tr('nav.facilities')}</h2><div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        <Card title={tr('d.opEquip')} value={data.ok} /><Card title={tr('d.faulty')} value={data.faulty} /><Card title={tr('d.maintDue')} value={data.maint} /><Card title={tr('d.contractsRenew')} value={data.contracts} /></div></section>
+      <section><h2 className="mb-2 text-sm font-medium text-slate-600">{tr('nav.rooms')}</h2><div className="grid gap-3 md:grid-cols-3">
+        <Card title={tr('d.bookingsToday')} value={data.bookingsToday} /><Card title={tr('d.occupancy')} value={`${data.occupancy}%`} hint={tr('d.occHint')} />
+        <div className="card p-4 text-sm"><div className="mb-1 text-xs text-slate-500">{tr('d.next')}</div>
           {data.next.length === 0 ? <span className="text-slate-400">{t.empty}</span> : data.next.map((x: any, i: number) => <div key={i}>{formatDate(x.starts_at)} · {x.rooms?.name}</div>)}</div></div></section>
     </>}
   </div>
