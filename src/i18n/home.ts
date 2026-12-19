@@ -19,7 +19,7 @@ const rows: [string, string, string, string][] = [
   ['h.errTitle', 'The title needs at least 3 characters.', 'Le titre doit contenir au moins 3 caractères.', 'El título necesita al menos 3 caracteres.'],
   ['h.errImage', 'Image: JPG, PNG or WebP, 3 MB maximum.', 'Image : JPG, PNG ou WebP, 3 Mo maximum.', 'Imagen: JPG, PNG o WebP, máximo 3 MB.'],
   ['h.confirmDelete', 'Delete this item?', 'Supprimer cet élément ?', '¿Eliminar este elemento?'],
-  ['h.heroText', 'Requests, meeting rooms, meals and company news, all in one place.', "Demandes, salles de réunion, repas et actualités de l'entreprise, au même endroit.", 'Solicitudes, salas de reuniones, comidas y noticias de la empresa, en un solo lugar.'],
+  ['h.heroText', 'Welcome to your space', 'Bienvenue dans ton espace', 'Bienvenido a tu espacio'],
   ['h.services', 'Services', 'Services', 'Servicios'],
   ['h.svcReq', 'Report a problem or ask for something', 'Signalez un problème ou demandez quelque chose', 'Informa de un problema o pide algo'],
   ['h.svcRoom', 'See availability and book in a few clicks', 'Consultez les disponibilités et réservez en quelques clics', 'Consulta la disponibilidad y reserva en pocos clics'],

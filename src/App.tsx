@@ -13,13 +13,17 @@ import MyOrdersPage from './pages/canteen/MyOrdersPage'
 import ManagePage from './pages/canteen/ManagePage'
 import CanteenLayout from './pages/canteen/CanteenLayout'
 import HomePage from './pages/home/HomePage'
+import UsersPage from './pages/users/UsersPage'
+import SetPassword from './pages/SetPassword'
 
 export default function App() {
   return <LanguageProvider><AuthProvider><BrowserRouter><Routes>
     <Route path="/login" element={<Login />} />
+    <Route path="/set-password" element={<SetPassword />} />
     <Route element={<RequireAuth><Layout /></RequireAuth>}>
       <Route path="/" element={<HomePage />} />
       <Route path="/dashboard" element={<RequireManager><DashboardPage /></RequireManager>} />
+      <Route path="/users" element={<RequireManager><UsersPage /></RequireManager>} />
       <Route path="/rooms" element={<RoomsPage />} />
       <Route path="/facilities" element={<RequireManager><FacilitiesPage /></RequireManager>} />
       <Route path="/requests" element={<RequestsPage />} />

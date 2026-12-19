@@ -4,9 +4,11 @@ import { useAuth } from './AuthContext'
 import { t } from '../i18n/en'
 
 export function RequireAuth({ children }: { children: ReactNode }) {
-  const { session, loading } = useAuth()
+  const { session, loading, mustSetPassword } = useAuth()
   if (loading) return <p className="p-8 text-slate-500">{t.loading}</p>
-  return session ? <>{children}</> : <Navigate to="/login" replace />
+  if (!session) return <Navigate to="/login" replace />
+  // Une personne invitée doit d'abord choisir son mot de passe.
+  return mustSetPassword ? <Navigate to="/set-password" replace /> : <>{children}</>
 }
 // UI guard only: real protection is enforced by RLS in the database.
 export function RequireManager({ children }: { children: ReactNode }) {

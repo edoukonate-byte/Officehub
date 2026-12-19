@@ -32,6 +32,16 @@ export default function HomePage() {
     if (error) setError(error.message); else load()
   }
 
+  // répète la liste pour que le défilement n'ait jamais de vide, même avec 2 actualités
+  const half = news.length ? Array.from({ length: Math.max(1, Math.ceil(6 / news.length)) }).flatMap(() => news) : []
+  const card = (p: Post) => <article className={`overflow-hidden rounded-2xl bg-white shadow-md ring-1 ring-black/5 ${p.is_published ? '' : 'opacity-70'}`}>
+    {imgUrl(p.image_path) ? <img src={imgUrl(p.image_path)!} alt="" loading="lazy" className="max-h-96 w-full bg-slate-50 object-contain" /> : <div className="h-2 bg-gradient-to-r from-sky-400 to-brand-600" />}
+    <div className="p-4"><div className="text-xs text-slate-400">{formatDate(p.created_at)}</div>
+      <h3 className="font-bold">{p.title}</h3>{p.body && <p className="mt-1 line-clamp-4 whitespace-pre-wrap text-sm text-slate-700">{p.body}</p>}
+      {isOM && <div className="mt-3 flex items-center gap-2 text-xs">
+        {!p.is_published && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-amber-700">{tr('h.hidden')}</span>}
+        <button className="btn" onClick={() => setEdit({ post: p })}>{tr('r.edit2')}</button>
+        <button className="btn" onClick={() => remove(p)}>{tr('h.delete')}</button></div>}</div></article>
   const published = news.filter(p => p.is_published)
   const featured = published.find(p => p.image_path) ?? published[0]
   const pill = 'inline-flex items-center justify-center rounded-full px-6 py-2.5 text-sm font-semibold shadow-sm transition'
@@ -78,15 +88,10 @@ export default function HomePage() {
     <section className="space-y-5">
       <h2 className="text-center text-lg font-extrabold uppercase tracking-wide text-slate-800">{tr('h.news')}</h2>
       {isOM && <div className="flex justify-center"><button className={`${pill} bg-brand-600 text-white hover:bg-brand-700`} onClick={() => setEdit({ post: null })}>{tr('h.publish')}</button></div>}
-      {news.length === 0 ? <p className="text-center text-sm text-slate-500">{tr('h.noNews')}</p> :
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{news.map(p => <article key={p.id} className={`overflow-hidden rounded-2xl bg-white shadow-md ring-1 ring-black/5 ${p.is_published ? '' : 'opacity-70'}`}>
-          {imgUrl(p.image_path) ? <img src={imgUrl(p.image_path)!} alt="" loading="lazy" className="h-44 w-full object-cover" /> : <div className="h-2 bg-gradient-to-r from-sky-400 to-brand-600" />}
-          <div className="p-4"><div className="text-xs text-slate-400">{formatDate(p.created_at)}</div>
-            <h3 className="font-bold">{p.title}</h3>{p.body && <p className="mt-1 whitespace-pre-wrap text-sm text-slate-700">{p.body}</p>}
-            {isOM && <div className="mt-3 flex items-center gap-2 text-xs">
-              {!p.is_published && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-amber-700">{tr('h.hidden')}</span>}
-              <button className="btn" onClick={() => setEdit({ post: p })}>{tr('r.edit2')}</button>
-              <button className="btn" onClick={() => remove(p)}>{tr('h.delete')}</button></div>}</div></article>)}</div>}
+      {news.length === 0 ? <p className="text-center text-sm text-slate-500">{tr('h.noNews')}</p>
+        : news.length === 1 ? <div className="mx-auto w-72">{card(news[0])}</div>
+        : <div className="marquee"><div className="marquee-track" style={{ ['--dur' as string]: `${Math.round(half.length * 288 / 50)}s` }}>
+            {[...half, ...half].map((p, i) => <div key={i} className="w-72 shrink-0 pr-5" aria-hidden={i >= half.length}>{card(p)}</div>)}</div></div>}
     </section>
 
     {/* Bandeau de fin : dégradé rose-violet */}

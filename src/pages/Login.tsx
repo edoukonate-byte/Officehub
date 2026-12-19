@@ -7,7 +7,13 @@ import LanguageSwitcher from '../components/LanguageSwitcher'
 export default function Login() {
   useLang()
   const [email, setEmail] = useState(''); const [password, setPassword] = useState('')
-  const [error, setError] = useState<string | null>(null); const nav = useNavigate()
+  const [error, setError] = useState<string | null>(null); const [info, setInfo] = useState<string | null>(null); const nav = useNavigate()
+  async function forgot() {
+    setError(null); setInfo(null)
+    if (!email.trim()) return setError(tr('u.forgotNeedEmail'))
+    await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: `${window.location.origin}/set-password` })
+    setInfo(tr('u.forgotSent'))   // même message que le compte existe ou non
+  }
   async function submit(e: FormEvent) {
     e.preventDefault(); setError(null)
     const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password })
@@ -22,7 +28,9 @@ export default function Login() {
         <input className="input" type="email" required placeholder={tr('c.email')} value={email} onChange={e => setEmail(e.target.value)} />
         <input className="input" type="password" required placeholder={tr('c.password')} value={password} onChange={e => setPassword(e.target.value)} />
         {error && <p className="text-sm text-red-600">{error}</p>}
+        {info && <p className="text-sm text-emerald-700">{info}</p>}
         <button className="btn-primary w-full">{tr('c.signIn')}</button>
+        <button type="button" className="block w-full text-center text-sm text-brand hover:underline" onClick={forgot}>{tr('u.forgot')}</button>
       </form>
     </div>
   )

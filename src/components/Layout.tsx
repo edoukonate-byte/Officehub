@@ -1,5 +1,5 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
-import { Home, Inbox, LogOut, LayoutDashboard, DoorOpen, Wrench, UtensilsCrossed } from 'lucide-react'
+import { Home, Inbox, LogOut, LayoutDashboard, DoorOpen, Wrench, UtensilsCrossed, Users } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../auth/AuthContext'
 import { useLang, tr } from '../i18n'
@@ -17,6 +17,7 @@ export default function Layout() {
     <NavLink to="/requests" className={link}><Inbox size={16} />{isOM ? tr('c.requests') : tr('c.myRequests')}</NavLink>
     <NavLink to="/rooms" className={link}><DoorOpen size={16} />{tr('nav.rooms')}</NavLink>
     <NavLink to="/canteen" className={link}><UtensilsCrossed size={16} />{tr('k.nav.canteen')}</NavLink>
+    {isOM && <NavLink to="/users" className={link}><Users size={16} />{tr('u.nav')}</NavLink>}
     {isOM && <NavLink to="/facilities" className={link}><Wrench size={16} />{tr('nav.facilities')}</NavLink>}
   </>
   return (
