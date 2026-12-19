@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState, FormEvent } from 'react'
 import { supabase, formatDate } from '../../lib/supabase'
 import { useAuth } from '../../auth/AuthContext'
 import Badge from '../../components/Badge'
-import { t, tr } from '../../i18n'
+import { t, tr, getLang } from '../../i18n'
 import { CATEGORIES, STATUSES, PRIORITIES, RequestRow, label } from './types'
 import MacrosModal, { Macro } from './MacrosModal'
 
@@ -144,6 +144,37 @@ function RequestDrawer({ req, isOM, userId, onClose, onChanged }: { req: Request
   const [macros, setMacros] = useState<Macro[]>([]); const [pendingStatus, setPendingStatus] = useState<string | null>(null)
   useEffect(() => { if (isOM) supabase.from('request_macros').select('*').eq('is_active', true).order('title').then(({ data }) => setMacros((data ?? []) as Macro[])) }, [isOM])
   const usable = macros.filter(m => !m.category || m.category === r.category)
+    .sort((a, b) => Number(b.language === getLang()) - Number(a.language === getLang()) || a.title.localeCompare(b.title))
+  type Triage = { category: string; priority: string; reason: string; macro_id: string | null; draft_reply: string }
+  const [ai, setAi] = useState<Triage | null>(null); const [aiBusy, setAiBusy] = useState(false); const [aiErr, setAiErr] = useState<string | null>(null)
+  const [aiMsg, setAiMsg] = useState<string | null>(null)
+  const logAi = (action: string, detail?: string) => supabase.rpc('log_ai_triage', { p_request: r.id, p_action: action, p_detail: detail ?? null }).then(() => loadExtra())
+  async function suggest() {
+    setAiBusy(true); setAiErr(null); setAiMsg(null); setAi(null)
+    const { data, error } = await supabase.functions.invoke('triage-request', { body: { request_id: r.id } })
+    setAiBusy(false)
+    if (error) {
+      let code = 'unknown'; try { code = (await (error as any).context?.json?.())?.error ?? 'unknown' } catch { /* ignore */ }
+      return setAiErr(code === 'missing_api_key' ? tr('q.aiErrKey') : tr('q.aiErr'))
+    }
+    setAi(data as Triage)
+  }
+  async function applyTriage() {
+    if (!ai) return
+    const patch: Partial<RequestRow> = {}
+    if (ai.category !== r.category) patch.category = ai.category
+    if (ai.priority !== r.priority) patch.priority = ai.priority
+    if (Object.keys(patch).length) await update(patch)
+    await logAi('applied_triage', `${ai.category} / ${ai.priority}`); setAiMsg(tr('q.aiApplied'))
+  }
+  function useDraft() {
+    if (!ai) return
+    const m = macros.find(x => x.id === ai.macro_id)
+    setBody(b => b.trim() ? b.trimEnd() + '\n\n' + ai.draft_reply : ai.draft_reply); setInternal(false)
+    setPendingStatus(m?.set_status && m.set_status !== r.status ? m.set_status : null)
+    logAi('used_draft'); setAi(null); setAiMsg(tr('q.aiDraftIn'))
+  }
+  function dismissAi() { logAi('dismissed'); setAi(null); setAiMsg(null) }
   function applyMacro(id: string) {
     const m = macros.find(x => x.id === id); if (!m) return
     const first = (r.profiles?.full_name ?? '').trim().split(/\s+/)[0] ?? ''
@@ -183,6 +214,21 @@ function RequestDrawer({ req, isOM, userId, onClose, onChanged }: { req: Request
       <label className="col-span-2">{t.contacted}<input className="input" defaultValue={r.contacted_note ?? ''} placeholder={tr('c.contactPh')} onBlur={e => e.target.value !== (r.contacted_note ?? '') && update({ contacted_note: e.target.value })} /></label>
     </div> : <div className="flex gap-2"><Badge value={r.status} /><Badge value={r.priority} /></div>}
     {error && <p className="text-sm text-red-600">{error}</p>}
+    {isOM && <div className="space-y-2">
+      {!ai && <button className="btn" disabled={aiBusy} onClick={suggest}>{aiBusy ? tr('q.aiBusy') : tr('q.aiButton')}</button>}
+      {aiErr && <p className="text-sm text-red-600">{aiErr}</p>}
+      {aiMsg && !ai && <p className="text-sm text-brand">{aiMsg}</p>}
+      {ai && <div className="space-y-2 rounded-xl border border-brand-200 bg-brand-50 p-3 text-sm">
+        <div className="font-medium text-brand-700">{tr('q.aiTitle')}</div>
+        <div className="flex flex-wrap items-center gap-2"><span>{tr('c.category')} :</span><b>{label(ai.category)}</b><span>· {tr('c.priority')} :</span><Badge value={ai.priority} /></div>
+        {ai.reason && <p className="text-slate-600">{ai.reason}</p>}
+        {ai.category === r.category && ai.priority === r.priority ? <p className="text-xs text-slate-500">{tr('q.aiSame')}</p>
+          : <button className="btn" onClick={applyTriage}>{tr('q.aiApply')}</button>}
+        <div className="font-medium">{tr('q.aiDraft')}{ai.macro_id && macros.find(m => m.id === ai.macro_id) && <span className="ml-2 text-xs font-normal text-slate-500">{tr('q.aiMacro')} « {macros.find(m => m.id === ai.macro_id)!.title} »</span>}</div>
+        <p className="whitespace-pre-wrap rounded-lg bg-white p-2">{ai.draft_reply}</p>
+        <div className="flex flex-wrap gap-2"><button className="btn-primary" onClick={useDraft}>{tr('q.aiUseDraft')}</button><button className="btn" onClick={dismissAi}>{tr('q.aiDismiss')}</button></div>
+        <p className="text-xs text-slate-500">{tr('q.aiNote')}</p></div>}
+    </div>}
     <div><h3 className="mb-1 text-sm font-medium">{t.comments}</h3>
       <ul className="space-y-2">{comments.map(c => <li key={c.id} className={`rounded-lg p-2 text-sm ${c.is_internal ? 'bg-amber-50' : 'bg-slate-50'}`}>
         <b>{c.profiles?.full_name}</b>{c.is_internal && <span className="ml-2 text-xs text-amber-700">{t.internalNotes}</span>}<div>{c.body}</div></li>)}</ul>
@@ -193,6 +239,8 @@ function RequestDrawer({ req, isOM, userId, onClose, onChanged }: { req: Request
         {pendingStatus && <p className="text-xs text-brand">{tr('q.macroStatusHint', { s: label(pendingStatus) })}</p>}
         <div className="flex items-center justify-between">{isOM ? <label className="text-xs"><input type="checkbox" checked={internal} onChange={e => setInternal(e.target.checked)} /> {t.internalNotes}</label> : <span />}
         <button className="btn-primary">{t.send}</button></div></form></div>
-    <div><h3 className="mb-1 text-sm font-medium">{tr('c.history')}</h3><ul className="text-xs text-slate-500">{history.map(h => <li key={h.id}>{formatDate(h.created_at)} · {h.field}: {h.old_value} → {h.new_value}</li>)}</ul></div>
+    <div><h3 className="mb-1 text-sm font-medium">{tr('c.history')}</h3><ul className="text-xs text-slate-500">{history.filter(h => isOM || h.field !== 'ai_triage').map(h => h.field === 'ai_triage'
+          ? <li key={h.id}>{formatDate(h.created_at)} · {tr('q.aiH.' + h.old_value)}{h.new_value ? ` (${h.new_value})` : ''}</li>
+          : <li key={h.id}>{formatDate(h.created_at)} · {h.field}: {h.old_value} → {h.new_value}</li>)}</ul></div>
   </div></Modal>
 }
