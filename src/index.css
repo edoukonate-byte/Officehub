@@ -15,9 +15,3 @@
   .seg-btn-on { @apply bg-white font-medium text-slate-900 shadow-sm; }
 }
 
-/* Défilement continu des actualités (se met en pause au survol, désactivé si l'utilisateur préfère moins d'animations) */
-@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-.marquee { overflow: hidden; }
-.marquee-track { display: flex; align-items: flex-start; width: max-content; animation: marquee var(--dur, 40s) linear infinite; }
-.marquee:hover .marquee-track, .marquee:focus-within .marquee-track { animation-play-state: paused; }
-@media (prefers-reduced-motion: reduce) { .marquee { overflow-x: auto; } .marquee-track { animation: none; } }
