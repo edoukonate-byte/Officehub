@@ -1,0 +1,36 @@
+type L = 'en' | 'fr' | 'es'
+// [key, en, fr, es] : file de demandes et macros
+const rows: [string, string, string, string][] = [
+  ['q.queue', 'To handle', 'À traiter', 'Por atender'],
+  ['q.all', 'All requests', 'Toutes les demandes', 'Todas las solicitudes'],
+  ['q.cNew', 'New', 'Nouvelles', 'Nuevas'],
+  ['q.cProgress', 'In progress', 'En cours', 'En curso'],
+  ['q.cWaiting', 'Waiting', 'En attente', 'En espera'],
+  ['q.cOverdue', 'Overdue', 'En retard', 'Con retraso'],
+  ['q.cUrgent', 'Urgent', 'Urgentes', 'Urgentes'],
+  ['q.age', 'Age', 'Ancienneté', 'Antigüedad'],
+  ['q.ageNow', 'Just now', "À l'instant", 'Ahora mismo'],
+  ['q.ageHours', '{n} h ago', 'il y a {n} h', 'hace {n} h'],
+  ['q.ageDays', '{n} d ago', 'il y a {n} j', 'hace {n} d'],
+  ['q.due', 'Due {date}', 'Échéance {date}', 'Vence {date}'],
+  ['q.take', 'Take charge', 'Prendre en charge', 'Hacerme cargo'],
+  ['q.queueEmpty', 'Nothing to handle right now.', 'Rien à traiter pour le moment.', 'Nada por atender por ahora.'],
+  ['q.macroPick', 'Insert a macro…', 'Insérer une macro…', 'Insertar una macro…'],
+  ['q.macroStatusHint', 'After sending, the status will become “{s}”.', 'Après l’envoi, le statut passera à « {s} ».', 'Tras enviar, el estado pasará a «{s}».'],
+  ['q.manageMacros', 'Macros', 'Macros', 'Macros'],
+  ['q.macrosTitle', 'Reply macros', 'Macros de réponse', 'Macros de respuesta'],
+  ['q.macroNew', 'New macro', 'Nouvelle macro', 'Nueva macro'],
+  ['q.macroEdit', 'Edit macro', 'Modifier la macro', 'Editar macro'],
+  ['q.macroBody', 'Message', 'Message', 'Mensaje'],
+  ['q.macroVars', 'Variables filled automatically: {prenom}, {ref}, {titre}.', 'Variables remplies automatiquement : {prenom}, {ref}, {titre}.', 'Variables rellenadas automáticamente: {prenom}, {ref}, {titre}.'],
+  ['q.macroAllCat', 'All categories', 'Toutes les catégories', 'Todas las categorías'],
+  ['q.macroNoStatus', 'Do not change the status', 'Ne pas changer le statut', 'No cambiar el estado'],
+  ['q.macroStatusAfter', 'Status after sending', 'Statut après envoi', 'Estado tras enviar'],
+  ['q.macroDelete', 'Delete', 'Supprimer', 'Eliminar'],
+  ['q.macroConfirm', 'Delete this macro?', 'Supprimer cette macro ?', '¿Eliminar esta macro?'],
+  ['q.macroErr', 'Title and message are required.', 'Le titre et le message sont obligatoires.', 'El título y el mensaje son obligatorios.'],
+  ['q.macroNone', 'No macros yet.', 'Aucune macro pour le moment.', 'Aún no hay macros.'],
+  ['q.macroOff', 'disabled', 'désactivée', 'desactivada'],
+]
+export const requests: Record<L, Record<string, string>> = { en: {}, fr: {}, es: {} }
+for (const [k, en, fr, es] of rows) { requests.en[k] = en; requests.fr[k] = fr; requests.es[k] = es }
