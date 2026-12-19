@@ -1,8 +1,7 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import { AuthProvider } from './auth/AuthContext'
 import { LanguageProvider } from './i18n'
 import { RequireAuth, RequireManager } from './auth/Guards'
-import { useAuth } from './auth/AuthContext'
 import Layout from './components/Layout'
 import Login from './pages/Login'
 import RequestsPage from './pages/requests/RequestsPage'
@@ -13,14 +12,13 @@ import CanteenPage from './pages/canteen/CanteenPage'
 import MyOrdersPage from './pages/canteen/MyOrdersPage'
 import ManagePage from './pages/canteen/ManagePage'
 import CanteenLayout from './pages/canteen/CanteenLayout'
-
-function Home() { const { role } = useAuth(); return <Navigate to={role === 'office_manager' ? '/dashboard' : '/requests'} replace /> }
+import HomePage from './pages/home/HomePage'
 
 export default function App() {
   return <LanguageProvider><AuthProvider><BrowserRouter><Routes>
     <Route path="/login" element={<Login />} />
     <Route element={<RequireAuth><Layout /></RequireAuth>}>
-      <Route path="/" element={<Home />} />
+      <Route path="/" element={<HomePage />} />
       <Route path="/dashboard" element={<RequireManager><DashboardPage /></RequireManager>} />
       <Route path="/rooms" element={<RoomsPage />} />
       <Route path="/facilities" element={<RequireManager><FacilitiesPage /></RequireManager>} />
