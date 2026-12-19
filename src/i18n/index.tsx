@@ -4,6 +4,7 @@ import { facilities } from './facilities'
 import { requests } from './requests'
 import { home } from './home'
 import { users } from './users'
+import { workspace } from './workspace'
 
 export type Lang = 'en' | 'fr' | 'es'
 const LOCALES: Record<Lang, string> = { en: 'en-GB', fr: 'fr-FR', es: 'es-ES' }
@@ -68,7 +69,7 @@ const es: Record<string, string> = {
   'r.errRoomForm': 'Se requieren un nombre y una capacidad de al menos 1.', 'r.more': '+{n} más', 'r.noRooms': 'Añade una sala para empezar a recibir reservas.',
   'r.hint': 'Haz clic en un horario libre para reservar.', 'r.edit2': 'Editar',
 }
-const DICT: Record<Lang, Record<string, string>> = { en: { ...en, ...canteen.en, ...facilities.en, ...requests.en, ...home.en, ...users.en }, fr: { ...fr, ...canteen.fr, ...facilities.fr, ...requests.fr, ...home.fr, ...users.fr }, es: { ...es, ...canteen.es, ...facilities.es, ...requests.es, ...home.es, ...users.es } }
+const DICT: Record<Lang, Record<string, string>> = { en: { ...en, ...canteen.en, ...facilities.en, ...requests.en, ...home.en, ...users.en, ...workspace.en }, fr: { ...fr, ...canteen.fr, ...facilities.fr, ...requests.fr, ...home.fr, ...users.fr, ...workspace.fr }, es: { ...es, ...canteen.es, ...facilities.es, ...requests.es, ...home.es, ...users.es, ...workspace.es } }
 
 function initial(): Lang {
   try { const s = localStorage.getItem('officehub.lang'); if (s === 'en' || s === 'fr' || s === 'es') return s } catch { /* storage unavailable */ }

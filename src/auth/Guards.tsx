@@ -15,3 +15,9 @@ export function RequireManager({ children }: { children: ReactNode }) {
   const { role } = useAuth()
   return role === 'office_manager' ? <>{children}</> : <Navigate to="/" replace />
 }
+
+// Page d'accueil selon le rôle : tableau de bord pour l'Office Manager, gros boutons pour les collaborateurs.
+export function Index({ manager, employee }: { manager: ReactNode; employee: ReactNode }) {
+  const { role } = useAuth()
+  return <>{role === 'office_manager' ? manager : employee}</>
+}

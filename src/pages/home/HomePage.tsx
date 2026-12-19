@@ -17,7 +17,7 @@ export default function HomePage() {
 
   const tiles = [
     { to: '/requests', icon: Inbox, label: isOM ? tr('c.requests') : tr('c.myRequests'), text: tr('h.svcReq'), color: 'from-brand-500 to-brand-700' },
-    { to: '/rooms', icon: DoorOpen, label: tr('nav.rooms'), text: tr('h.svcRoom'), color: 'from-sky-400 to-sky-600' },
+    { to: '/workspace', icon: DoorOpen, label: tr('w.nav'), text: tr('w.svc'), color: 'from-sky-400 to-sky-600' },
     { to: '/canteen', icon: UtensilsCrossed, label: tr('k.nav.canteen'), text: tr('h.svcMeal'), color: 'from-fuchsia-500 to-brand-600' },
     ...(isOM ? [
       { to: '/dashboard', icon: LayoutDashboard, label: tr('nav.dashboard'), text: '', color: 'from-indigo-500 to-indigo-700' },

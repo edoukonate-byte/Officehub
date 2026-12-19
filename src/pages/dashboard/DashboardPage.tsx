@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { supabase, formatDate } from '../../lib/supabase'
 import { t, tr } from '../../i18n'
+import { useAuth } from '../../auth/AuthContext'
+import LiveBand from './LiveBand'
 
 const today = () => new Date().toISOString().slice(0, 10)  // office time == UTC (Africa/Dakar)
 const inDays = (n: number) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10)
@@ -11,6 +13,7 @@ function Card({ title, value, hint }: { title: string; value: string | number; h
 }
 
 export default function DashboardPage() {
+  const { fullName } = useAuth()
   const [days, setDays] = useState(30); const [data, setData] = useState<any>(null); const [error, setError] = useState<string | null>(null)
   useEffect(() => {
     (async () => {
@@ -50,7 +53,8 @@ export default function DashboardPage() {
   }
 
   return <div className="mx-auto max-w-5xl space-y-6">
-    <div className="flex items-center justify-between"><h1 className="text-xl font-semibold text-brand">{tr('nav.dashboard')}</h1>
+    <LiveBand name={fullName.trim().split(/\s+/)[0] ?? ''} />
+    <div className="flex items-center justify-end">
       <div className="flex gap-2"><select className="input w-40" value={days} onChange={e => setDays(Number(e.target.value))}>{[7, 30, 90, 365].map(d => <option key={d} value={d}>{tr('d.last', { n: d })}</option>)}</select>
         <button className="btn" onClick={exportCsv}>{tr('d.export')}</button></div></div>
     {error && <p className="text-sm text-red-600">{error}</p>}

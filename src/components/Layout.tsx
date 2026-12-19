@@ -12,10 +12,9 @@ export default function Layout() {
     `flex items-center gap-2.5 rounded-lg px-3 py-1.5 text-sm whitespace-nowrap transition-colors ${isActive ? 'bg-brand-100 font-medium text-brand-700' : 'text-slate-600 hover:bg-black/5'}`
   const signOut = async () => { await supabase.auth.signOut(); nav('/login') }
   const links = <>
-    <NavLink to="/" end className={link}><Home size={16} />{tr('h.nav')}</NavLink>
-    {isOM && <NavLink to="/dashboard" className={link}><LayoutDashboard size={16} />{tr('nav.dashboard')}</NavLink>}
+    <NavLink to="/" end className={link}>{isOM ? <><LayoutDashboard size={16} />{tr('nav.dashboard')}</> : <><Home size={16} />{tr('h.nav')}</>}</NavLink>
     <NavLink to="/requests" className={link}><Inbox size={16} />{isOM ? tr('c.requests') : tr('c.myRequests')}</NavLink>
-    <NavLink to="/rooms" className={link}><DoorOpen size={16} />{tr('nav.rooms')}</NavLink>
+    <NavLink to="/workspace" className={link}><DoorOpen size={16} />{tr('w.nav')}</NavLink>
     <NavLink to="/canteen" className={link}><UtensilsCrossed size={16} />{tr('k.nav.canteen')}</NavLink>
     {isOM && <NavLink to="/users" className={link}><Users size={16} />{tr('u.nav')}</NavLink>}
     {isOM && <NavLink to="/facilities" className={link}><Wrench size={16} />{tr('nav.facilities')}</NavLink>}
